@@ -1,0 +1,44 @@
+create view public.foto_analitica as
+select d.reparto, count(d2.id_dipendente) as totale_dipendenti,
+ROUND(AVG(d2.stipendio), 2) as stipendio_medio,
+ROUND(AVG((current_date - d2.data_di_assunzione)/365), 2) as anzianita_media
+from dipartimento as d
+left join dipendente as d2
+on d.id_dipartimento = d2.id_dipartimento
+group by d.reparto
+	
+
+create view public.trend_assunzioni as
+select extract(year from d.data_di_assunzione)::integer as anno,
+count(d.id_dipendente)
+from dipendente as d 
+group by anno
+
+
+select
+    sub.stipendio,
+    case
+        when sub.stipendio <= 800 THEN 'TIROCINANTE'
+        when sub.stipendio <= 1300 THEN 'DETERMINATO'
+        else 'INDETERMINATO'
+    end as fascia_stipendio
+from (
+    select d.stipendio
+    from dipendente as d
+) as sub
+order by sub.stipendio;
+
+
+create view public.fasce_reparto as
+select
+    d2.reparto,
+    d.stipendio,
+    case
+        when d.stipendio <= 800 then 'TIROCINANTE'
+        when d.stipendio <= 1300 then 'DETERMINATO'
+        else 'INDETERMINATO'
+    end as fascia_stipendio
+from dipendente as d
+left join dipartimento as d2
+    on d.id_dipartimento = d2.id_dipartimento
+order by d.stipendio;
